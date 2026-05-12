@@ -1,4 +1,5 @@
 :root {
+    color-scheme: dark;
     --bg-dark: #090a0f;
     --glass-bg: rgba(20, 25, 40, 0.4);
     --glass-border: rgba(255, 255, 255, 0.1);
@@ -31,6 +32,7 @@ body {
     overflow-x: hidden;
     overflow-y: hidden;
     position: relative;
+    -webkit-text-size-adjust: 100%;
 }
 
 /* Keep the UI clean: no decorative grid/noise overlays */
@@ -470,6 +472,11 @@ tr:hover { background: rgba(255,255,255,0.02); }
 
 @media (prefers-reduced-motion: reduce) {
     * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    :root { --glass-bg: rgba(20, 25, 40, 0.82); }
+    .glass-overlay { backdrop-filter: none; background: rgba(0, 0, 0, 0.55); }
 }
 
 /* ========================================================

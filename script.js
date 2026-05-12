@@ -1,10 +1,68 @@
-// --- Database Simulation via LocalStorage ---
+// --- Storage (safe on mobile/in-app browsers) ---
+function createSafeStorage() {
+    const memory = new Map();
+
+    function canUse(storage) {
+        if (!storage) return false;
+        try {
+            const k = '__cyberdom_test__';
+            storage.setItem(k, '1');
+            storage.removeItem(k);
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    const primary = canUse(window.localStorage) ? window.localStorage : null;
+    const secondary = !primary && canUse(window.sessionStorage) ? window.sessionStorage : null;
+
+    const api = {
+        type: primary ? 'localStorage' : secondary ? 'sessionStorage' : 'memory',
+        getItem(key) {
+            try {
+                if (primary) return primary.getItem(key);
+                if (secondary) return secondary.getItem(key);
+            } catch {}
+            return memory.has(key) ? memory.get(key) : null;
+        },
+        setItem(key, value) {
+            try {
+                if (primary) return primary.setItem(key, value);
+                if (secondary) return secondary.setItem(key, value);
+            } catch {}
+            memory.set(key, String(value));
+        },
+        removeItem(key) {
+            try {
+                if (primary) return primary.removeItem(key);
+                if (secondary) return secondary.removeItem(key);
+            } catch {}
+            memory.delete(key);
+        }
+    };
+
+    if (api.type !== 'localStorage') {
+        console.warn(`[CyberDom] localStorage unavailable, using ${api.type}. Data may not persist across browser restarts.`);
+    }
+
+    return api;
+}
+
+function safeJsonParse(value) {
+    if (!value) return null;
+    try { return JSON.parse(value); } catch { return null; }
+}
+
+const storage = createSafeStorage();
+
+// --- Database Simulation via Storage ---
 const DB_KEY = 'cyberUsers_v4';
-let users = JSON.parse(localStorage.getItem(DB_KEY)) || [];
+let users = safeJsonParse(storage.getItem(DB_KEY)) || [];
 let currentUser = null;
 
 function saveUsers() {
-    localStorage.setItem(DB_KEY, JSON.stringify(users));
+    storage.setItem(DB_KEY, JSON.stringify(users));
 }
 
 function getUser(username) {
@@ -326,7 +384,7 @@ const trackNoteEl = document.getElementById('track-note');
 const trackButtons = Array.from(document.querySelectorAll('.track-btn'));
 
 const TRACKS = ['html', 'css', 'js'];
-let selectedTrack = localStorage.getItem('cyberdom_selectedTrack') || 'html';
+let selectedTrack = storage.getItem('cyberdom_selectedTrack') || 'html';
 
 function ensureProgressShape(user) {
     if (!user) return;
@@ -339,7 +397,7 @@ function ensureProgressShape(user) {
 function setSelectedTrack(track) {
     if (!TRACKS.includes(track)) return;
     selectedTrack = track;
-    localStorage.setItem('cyberdom_selectedTrack', selectedTrack);
+    storage.setItem('cyberdom_selectedTrack', selectedTrack);
     renderTrackUI();
     generateTask();
 }
@@ -680,7 +738,7 @@ function generateTask() {
     // Enforce unlock rules: JS only after HTML + CSS curricula are completed.
     if (selectedTrack === 'js' && !isJsUnlocked()) {
         selectedTrack = 'html';
-        localStorage.setItem('cyberdom_selectedTrack', selectedTrack);
+        storage.setItem('cyberdom_selectedTrack', selectedTrack);
     }
 
     renderTrackUI();
