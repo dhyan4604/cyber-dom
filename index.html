@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dhyan Desai | CyberDom</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="scanlines"></div>
+    <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+    <!-- Animated Background -->
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+    <div class="glass-overlay"></div>
+
+    <!-- Intro View -->
+    <div id="intro-view" class="view active-view">
+        <div class="intro-shell">
+            <div class="intro-card glass-panel">
+                <div class="intro-top">
+                    <div class="intro-avatar" aria-hidden="true">DD</div>
+                    <div class="intro-headings">
+                        <h1 class="hero-title">Dhyan Desai</h1>
+                        <p class="hero-subtitle">Developer • UI Engineer • Cyber UI Creator</p>
+                    </div>
+                    <a class="portfolio-link" href="https://dhyandesai.vercel.app/" target="_blank" rel="noopener">
+                        <span class="portfolio-label">Portfolio</span>
+                        <span class="portfolio-domain">dhyandesai.vercel.app</span>
+                        <span class="portfolio-ext" aria-hidden="true">↗</span>
+                    </a>
+                </div>
+
+                <div class="intro-bio">
+                    <div class="typewriter" id="typewriter-text"></div>
+                </div>
+
+                <div class="intro-actions">
+                    <button id="enter-btn" class="glass-btn hidden">Enter CyberDom</button>
+                </div>
+
+                <div class="intro-meta">
+                    <span class="chip">HTML</span>
+                    <span class="chip">CSS</span>
+                    <span class="chip">JavaScript</span>
+                    <span class="chip">Gamified Learning</span>
+                </div>
+            </div>
+
+            <div class="intro-side glass-panel">
+                <h2 class="side-title">About</h2>
+                <p class="side-text">
+                    I build interactive web experiences with clean visuals, fast UI, and game-like feedback loops.
+                    This project is a cyber-themed coding challenge engine built with pure HTML/CSS/JS.
+                </p>
+                <div class="side-kpis">
+                    <div class="kpi">
+                        <div class="kpi-num">10+</div>
+                        <div class="kpi-label">Challenge Templates</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="kpi-num">0</div>
+                        <div class="kpi-label">Dependencies</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="kpi-num">∞</div>
+                        <div class="kpi-label">Replayability</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth View -->
+    <div id="auth-view" class="view hidden">
+        <div class="auth-card glass-panel">
+            <h2 id="auth-title">User Login</h2>
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-target="login">Login</button>
+                <button class="auth-tab" data-target="signup">Sign Up</button>
+            </div>
+            
+            <form id="auth-form">
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="auth-username" required autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="auth-password" required>
+                </div>
+                <div id="auth-error" class="error-text"></div>
+                <button type="submit" class="glass-btn w-100 mt-2" id="auth-submit">AUTHENTICATE</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Game View -->
+    <div id="game-view" class="view hidden">
+        <header class="game-header glass-panel">
+            <div class="user-info">
+                <span class="user-avatar">👤</span>
+                <span id="player-name">Player</span>
+                <span class="badge">LVL <span id="player-lvl">1</span></span>
+            </div>
+            <div class="game-title">DEV_ENGINE</div>
+            <div class="controls">
+                <button id="logout-btn" class="glass-btn small">Logout</button>
+            </div>
+        </header>
+
+        <main class="game-board">
+            <!-- Left: Mission & Visual -->
+            <div class="panel-left glass-panel">
+                <div class="mission-box">
+                    <div class="flex-between">
+                        <div class="task-head">
+                            <h2 id="task-title">Task Title</h2>
+                            <span id="learning-tier" class="tier-badge">Basics</span>
+                        </div>
+                        <div class="hint-wrap">
+                            <button id="hint-btn" class="glass-btn small outline">Hint (<span id="hint-count">3</span>)</button>
+                        </div>
+                    </div>
+
+                    <div class="track-row mt-2" aria-label="Learning track selector">
+                        <button class="track-btn active" data-track="html" type="button">HTML</button>
+                        <button class="track-btn" data-track="css" type="button">CSS</button>
+                        <button class="track-btn" data-track="js" type="button">JavaScript</button>
+                        <div class="track-note" id="track-note" aria-live="polite"></div>
+                    </div>
+                    <p id="task-desc">Task description goes here.</p>
+                    <div id="hint-box" class="hint-text hidden"></div>
+                </div>
+                
+                <div class="visual-box mt-3" id="visual-stage">
+                    <!-- Dynamic Visual -->
+                </div>
+            </div>
+
+            <!-- Right: Code Editor -->
+            <div class="panel-right glass-panel">
+                <div class="editor-header">
+                    <span class="dot red"></span>
+                    <span class="dot yellow"></span>
+                    <span class="dot green"></span>
+                    <span class="filename" id="task-file">script.js</span>
+                </div>
+                <div class="editor-body">
+                    <div class="line-numbers" id="line-numbers">1</div>
+                    <div class="code-content">
+                        <div id="code-before" class="code-static"></div>
+                        <div class="input-row">
+                            <span class="prompt">❯</span>
+                            <input type="text" id="code-input" autocomplete="off" spellcheck="false" autofocus>
+                        </div>
+                        <div id="code-after" class="code-static"></div>
+                    </div>
+                </div>
+                <div class="terminal" id="terminal-logs">
+                    <div class="log">> Awaiting input...</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Admin Login View -->
+    <div id="admin-login-view" class="view hidden">
+        <div class="auth-card glass-panel">
+            <h2>Admin Portal</h2>
+            <form id="admin-login-form">
+                <div class="input-group">
+                    <label>Admin ID</label>
+                    <input type="text" id="admin-username" required autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label>Passcode</label>
+                    <input type="password" id="admin-password" required>
+                </div>
+                <div id="admin-error" class="error-text"></div>
+                <button type="submit" class="glass-btn w-100 mt-2">ACCESS TERMINAL</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin View -->
+    <div id="admin-view" class="view hidden">
+        <header class="game-header glass-panel">
+            <h2>Admin Dashboard</h2>
+            <div class="controls">
+                <button id="export-excel-btn" class="glass-btn small outline" style="margin-right: 10px;">Export to Excel (.csv)</button>
+                <button id="admin-logout-btn" class="glass-btn small">Logout</button>
+            </div>
+        </header>
+        <main class="admin-board glass-panel mt-3">
+            <h3>Registered Users</h3>
+            <div class="table-container mt-2">
+                <table id="users-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Level</th>
+                            <th>Hints Left</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-tbody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Feedback Overlay -->
+    <div id="feedback-overlay" class="feedback-overlay hidden">
+        <div class="glass-panel text-center p-4">
+            <h1 class="success-text">TASK COMPLETE</h1>
+            <p>Level up! Initiating next sequence...</p>
+        </div>
+    </div>
+
+    <!-- Global Footer -->
+    <div class="global-footer">
+        DEVELOPED BY <span class="neon-text">DHYAN DESAI</span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
